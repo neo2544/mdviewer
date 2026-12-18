@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -27,6 +28,7 @@ type webServer struct {
 	startDir string
 	appRoot  string
 	csv      csvCache
+	revealFn func(absPath string, isDir bool) error
 }
 
 type webEntry struct {
@@ -77,6 +79,7 @@ func (s *webServer) routes() *http.ServeMux {
 	mux.HandleFunc("/api/list", s.handleList)
 	mux.HandleFunc("/api/file", s.handleFile)
 	mux.HandleFunc("/api/file/save", s.handleSaveFile)
+	mux.HandleFunc("/api/reveal", s.handleReveal)
 	mux.HandleFunc("/api/raw", s.handleRaw)
 	mux.HandleFunc("/api/csv", s.handleCSV)
 	mux.HandleFunc("/api/drawio", s.handleDrawio)
@@ -661,6 +664,70 @@ func (s *webServer) handleFile(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.writeJSON(w, http.StatusOK, resp)
+}
+
+func revealInOS(absPath string, isDir bool) error {
+	var cmd *exec.Cmd
+	switch runtime.GOOS {
+	case "darwin":
+		if isDir {
+			cmd = exec.Command("open", absPath)
+		} else {
+			cmd = exec.Command("open", "-R", absPath)
+		}
+	case "windows":
+		if isDir {
+			cmd = exec.Command("explorer", absPath)
+		} else {
+			cmd = exec.Command("explorer", "/select,"+absPath)
+		}
+	default:
+		target := absPath
+		if !isDir {
+			target = filepath.Dir(absPath)
+		}
+		cmd = exec.Command("xdg-open", target)
+	}
+	return cmd.Start()
+}
+
+// handleReveal opens the OS file manager (Finder on macOS) with the requested
+// file or directory selected. Uses POST so withSecurity's CSRF guard applies.
+func (s *webServer) handleReveal(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	var payload struct {
+		Path string `json:"path"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	if strings.TrimSpace(payload.Path) == "" {
+		http.Error(w, "missing path", http.StatusBadRequest)
+		return
+	}
+	absPath, err := filepath.Abs(payload.Path)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	info, err := os.Stat(absPath)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusNotFound)
+		return
+	}
+	fn := s.revealFn
+	if fn == nil {
+		fn = revealInOS
+	}
+	if err := fn(absPath, info.IsDir()); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	s.writeJSON(w, http.StatusOK, map[string]any{"ok": true, "path": absPath})
 }
 
 func (s *webServer) handleRaw(w http.ResponseWriter, r *http.Request) {

@@ -751,9 +751,76 @@
       align-items: center;
     }
     .preview {
+      position: relative;
       display: grid;
       grid-template-rows: auto minmax(0, 1fr) auto;
       min-width: 0;
+    }
+    /* Floating in-file find bar (shown on Cmd/Ctrl+F when the right panel is collapsed) */
+    .floating-find {
+      position: absolute;
+      top: 74px;
+      right: 20px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid color-mix(in oklab, var(--line) 90%, transparent);
+      background: var(--panel);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+      max-width: calc(100% - 40px);
+    }
+    .floating-find[hidden] { display: none; }
+    .floating-find-input {
+      width: 210px;
+      max-width: 45vw;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid color-mix(in oklab, var(--line) 85%, transparent);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .floating-find-input:focus {
+      border-color: color-mix(in oklab, var(--accent) 65%, var(--line));
+    }
+    .floating-find-count {
+      min-width: 44px;
+      text-align: center;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      padding: 0 4px;
+      user-select: none;
+    }
+    .floating-find-count.no-match {
+      color: #e0533f;
+    }
+    .floating-find-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .floating-find-btn:hover:not(:disabled) {
+      background: color-mix(in oklab, var(--accent) 14%, var(--panel-2));
+      border-color: color-mix(in oklab, var(--accent) 35%, var(--line));
+      color: var(--text);
+    }
+    .floating-find-btn:disabled {
+      opacity: 0.35;
+      cursor: default;
     }
     .preview-head, .preview-foot {
       padding: 16px 18px;
@@ -1305,16 +1372,168 @@
       opacity: 0.7;
       z-index: 1;
     }
+    .preview-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
     #previewTitle, #previewMeta {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+    #previewTitle {
+      min-width: 0;
     }
     #previewTitle.copyable { cursor: pointer; }
     #previewTitle.copyable:hover {
       text-decoration: underline;
       text-decoration-style: dotted;
       text-underline-offset: 3px;
+    }
+    .title-reveal-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+    .title-reveal-btn:hover {
+      background: color-mix(in oklab, var(--accent) 14%, var(--panel-2));
+      border-color: color-mix(in oklab, var(--accent) 35%, var(--line));
+      color: var(--text);
+    }
+    .title-reveal-btn:active {
+      transform: scale(0.95);
+    }
+    .title-reveal-btn[hidden] {
+      display: none;
+    }
+    .title-reveal-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    /* Collapsible YAML frontmatter card */
+    .md-frontmatter {
+      margin: 0 0 14px 0;
+      border: 1px solid color-mix(in oklab, var(--line) 80%, transparent);
+      border-radius: 8px;
+      background: color-mix(in oklab, var(--panel-2) 45%, transparent);
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .md-frontmatter-summary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      user-select: none;
+      list-style: none;
+      min-width: 0;
+    }
+    .md-frontmatter-summary::-webkit-details-marker {
+      display: none;
+    }
+    .md-frontmatter-summary:hover {
+      color: var(--text);
+    }
+    .md-frontmatter-caret {
+      display: inline-block;
+      font-size: 10px;
+      transition: transform 120ms ease;
+      flex-shrink: 0;
+    }
+    .md-frontmatter[open] > .md-frontmatter-summary .md-frontmatter-caret {
+      transform: rotate(90deg);
+    }
+    .md-frontmatter-label {
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      color: color-mix(in oklab, var(--text) 78%, var(--muted));
+      flex-shrink: 0;
+    }
+    .md-frontmatter-count {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: color-mix(in oklab, var(--line) 55%, transparent);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .md-frontmatter-preview {
+      margin-left: 4px;
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .md-frontmatter[open] > .md-frontmatter-summary {
+      border-bottom: 1px solid color-mix(in oklab, var(--line) 65%, transparent);
+    }
+    .md-frontmatter-body {
+      padding: 8px 12px;
+    }
+    .md-frontmatter-grid {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 4px 12px;
+      margin: 0;
+    }
+    .md-frontmatter-key {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: color-mix(in oklab, var(--accent) 65%, var(--text));
+      white-space: nowrap;
+      margin: 0;
+    }
+    .md-frontmatter-val {
+      margin: 0;
+      font-size: 12px;
+      color: color-mix(in oklab, var(--text) 88%, var(--muted));
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .md-frontmatter-list {
+      margin: 0;
+      padding-left: 16px;
+    }
+    .md-frontmatter-list li {
+      margin: 1px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+    }
+    .md-frontmatter-raw {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: color-mix(in oklab, var(--text) 85%, var(--muted));
     }
     .preview-body h1, .preview-body h2, .preview-body h3 { line-height: 1.15; }
     .preview-body blockquote {
@@ -3319,7 +3538,12 @@
       <div class="preview-head">
         <div>
           <div class="eyebrow">Preview</div>
-          <div class="title" id="previewTitle">Select a file</div>
+          <div class="preview-title-row">
+            <div class="title" id="previewTitle">Select a file</div>
+            <button class="title-reveal-btn" id="revealFinderBtn" type="button" hidden data-i18n-title="revealInFinderTitle" title="Reveal in Finder" aria-label="Reveal in Finder">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+            </button>
+          </div>
           <div class="subtle" id="previewMeta"></div>
         </div>
         <div class="actions">
@@ -3401,6 +3625,14 @@
           <button class="action lang-toggle" id="langToggle" type="button" aria-label="Language">EN</button>
           <span class="chip" id="kindChip" data-kind="idle" aria-live="polite">Idle</span>
         </div>
+      </div>
+      <div class="floating-find" id="floatingFindBar" role="search" hidden>
+        <input type="search" class="floating-find-input" id="floatingFindInput" data-i18n-ph="phFloatingFind" placeholder="Find in document…" spellcheck="false" autocomplete="off" />
+        <span class="floating-find-count" id="floatingFindCount"></span>
+        <button type="button" class="floating-find-btn" id="floatingFindPrev" data-i18n-title="floatingFindPrevTitle" title="Previous match (Shift+Enter)" aria-label="Previous match">&#x25B2;</button>
+        <button type="button" class="floating-find-btn" id="floatingFindNext" data-i18n-title="floatingFindNextTitle" title="Next match (Enter)" aria-label="Next match">&#x25BC;</button>
+        <button type="button" class="floating-find-btn" id="floatingFindOpenPanel" data-i18n-title="floatingFindOpenPanelTitle" title="Open in Search panel" aria-label="Open in Search panel">&#x25A4;</button>
+        <button type="button" class="floating-find-btn" id="floatingFindClose" data-i18n-title="closeTitle" title="Close (Esc)" aria-label="Close">&#x2715;</button>
       </div>
       <div class="preview-body" id="previewBody">
         <div class="empty">Choose a Markdown, text, Mermaid, or image file from the left.</div>
@@ -3966,6 +4198,7 @@
     const cwdEl = document.getElementById("cwd");
     const gitRemoteLinkEl = document.getElementById("gitRemoteLink");
     const previewTitleEl = document.getElementById("previewTitle");
+    const revealFinderBtnEl = document.getElementById("revealFinderBtn");
     // Click the file name in the preview header to copy it to the clipboard.
     previewTitleEl.addEventListener("click", async () => {
       if (!previewTitleEl.classList.contains("copyable")) return;
@@ -3975,6 +4208,23 @@
       if (ok) showToast(t("toastFileNameCopied") + name, { kind: "ok", icon: "📋" });
       else showToast(t("toastCopyFail"), { kind: "err", icon: "⚠️" });
     });
+    if (revealFinderBtnEl) {
+      revealFinderBtnEl.addEventListener("click", async () => {
+        const target = state.selectedPath;
+        if (!target) return;
+        try {
+          const res = await fetch("/api/reveal", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ path: target }),
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          showToast(t("toastRevealedInFinder"), { kind: "ok", icon: "📂" });
+        } catch (e) {
+          showToast(t("toastRevealFail"), { kind: "err", icon: "⚠️" });
+        }
+      });
+    }
     const previewMetaEl = document.getElementById("previewMeta");
     const previewBodyEl = document.getElementById("previewBody");
     const kindChipEl = document.getElementById("kindChip");
@@ -5831,6 +6081,7 @@
       const hit = hits[clamped];
       for (const m of hit.marks) m.classList.add("current");
       if (hit.marks[0]) hit.marks[0].scrollIntoView({ behavior: "smooth", block: "center" });
+      if (typeof updateFloatingFindCount === "function") updateFloatingFindCount();
     }
 
     // Resolve a 1-indexed line number for a hit. Code files: walk up to
@@ -5972,6 +6223,7 @@
     function runInFileSearch(needle) {
       const hits = highlightInFile(needle);
       renderInFileResults(needle, hits);
+      if (typeof updateFloatingFindCount === "function") updateFloatingFindCount();
     }
 
     let searchFolderAbort = null;
@@ -6115,6 +6367,10 @@
       previewTitleEl.textContent = data.name;
       previewTitleEl.classList.add("copyable");
       previewTitleEl.title = t("previewClickCopyName");
+      if (revealFinderBtnEl) {
+        revealFinderBtnEl.hidden = false;
+        revealFinderBtnEl.title = t("revealInFinderTitle");
+      }
       previewMetaEl.textContent = new Date(data.mod_time).toLocaleString() + " · " + humanSize(data.size);
       kindChipEl.textContent = data.kind;
       kindChipEl.setAttribute("data-kind", data.kind || "idle");
@@ -6258,6 +6514,15 @@
         confirmDiscard: "You have unsaved changes.\n\nIf you continue, your changes will be lost. Leave anyway?",
         beforeUnload: "You have unsaved changes.",
         previewClickCopyName: "Click to copy the file name",
+        revealInFinderTitle: "Reveal in Finder",
+        toastRevealedInFinder: "Revealed in Finder",
+        toastRevealFail: "Couldn't open in Finder",
+        frontmatterLabel: "Metadata",
+        frontmatterCount: "{0} fields",
+        phFloatingFind: "Find in document…",
+        floatingFindPrevTitle: "Previous match (Shift+Enter)",
+        floatingFindNextTitle: "Next match (Enter)",
+        floatingFindOpenPanelTitle: "Open in Search panel",
         verRepoOpen: "Open repository: ", verNoRepoURL: "No repository URL",
         verCurrent: "Current version: ", verUpdateDate: "Updated: ", verClickCheck: "Click: check for updates",
         verRecentChanges: "Recent changes:", verDevMode: "Dev mode — self-update unavailable",
@@ -6365,6 +6630,15 @@
         fbTitle: "하위 폴더 탐색", fbScopeFolder: "하위 폴더", fbScopeFolderTitle: "현재 폴더 하위 탐색", fbScopeGitTitle: "Git 저장소 전체 탐색", phFbSearch: "파일명 검색…", fbFoot: "클릭하면 파일 열기 · Esc로 닫기",
         memoConflict: "메모 충돌", phPalette: "최근 파일·폴더 검색… (Cmd/Ctrl+K)", paletteHint: "↑↓ 이동 · Enter 열기 · Esc 닫기",
         toastFileNameCopied: "파일 이름을 복사했어요: ", toastCopyFail: "클립보드 복사 실패",
+        revealInFinderTitle: "Finder에서 보기",
+        toastRevealedInFinder: "Finder에서 열었어요",
+        toastRevealFail: "Finder에서 열지 못했어요",
+        frontmatterLabel: "메타데이터",
+        frontmatterCount: "{0}개 항목",
+        phFloatingFind: "문서 내 검색…",
+        floatingFindPrevTitle: "이전 일치 항목 (Shift+Enter)",
+        floatingFindNextTitle: "다음 일치 항목 (Enter)",
+        floatingFindOpenPanelTitle: "검색 패널에서 열기",
         toastGitLogFail: "git 이력을 불러오지 못했어요", toastNotInGit: "이 파일은 git 저장소에 없습니다", toastNoCommits: "이 파일의 커밋 이력이 없습니다",
         toastMemoRestored: "메모를 복원했어요", toastTrashEmptied: "휴지통을 비웠어요", toastMemoSaved: "선택한 내용을 메모로 저장했어요", toastMemoTrashed: "휴지통으로 이동했어요", toastMemoEmpty: "메모가 비어 있어요",
         toastSelCopied: "선택한 내용을 복사했어요", toastBoxCopied: "선택 영역의 글자를 복사했어요", toastBoxEmpty: "선택 영역에 글자가 없어요",
@@ -6540,6 +6814,7 @@
         previewTitleEl.textContent = "Markdown Browser";
         previewTitleEl.classList.remove("copyable");
         previewTitleEl.removeAttribute("title");
+        if (revealFinderBtnEl) revealFinderBtnEl.hidden = true;
         previewMetaEl.textContent = t("guideMeta");
         kindChipEl.textContent = "Help";
         kindChipEl.setAttribute("data-kind", "help");
@@ -6825,13 +7100,136 @@
       await renderPreview(activeData);
     }
 
+    function extractFrontmatter(source) {
+      const text = source || "";
+      const match = /^(?:\uFEFF)?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(text);
+      if (!match) {
+        return { yaml: null, body: text, bodyLineOffset: 0 };
+      }
+      const yaml = match[1];
+      // Require at least one top-level "key:" line so ordinary documents
+      // starting with a horizontal rule ("---") are not misclassified.
+      if (!/^[A-Za-z0-9_.-]+[ \t]*:/m.test(yaml)) {
+        return { yaml: null, body: text, bodyLineOffset: 0 };
+      }
+      const consumed = match[0];
+      const body = text.slice(consumed.length);
+      const bodyLineOffset = consumed.split("\n").length - 1;
+      return { yaml, body, bodyLineOffset };
+    }
+
+    function stripYamlQuotes(val) {
+      const s = (val || "").trim();
+      if (s.length >= 2 && ((s[0] === '"' && s[s.length - 1] === '"') || (s[0] === "'" && s[s.length - 1] === "'"))) {
+        return s.slice(1, -1);
+      }
+      return s;
+    }
+
+    function parseFrontmatterEntries(yaml) {
+      const lines = (yaml || "").replace(/\r\n/g, "\n").split("\n");
+      const entries = [];
+      let current = null;
+      for (const rawLine of lines) {
+        const trimmed = rawLine.trim();
+        if (!trimmed || trimmed.startsWith("#")) continue;
+        const topMatch = /^([A-Za-z0-9_.-]+)[ \t]*:[ \t]*(.*)$/.exec(rawLine);
+        if (topMatch) {
+          const key = topMatch[1];
+          const val = stripYamlQuotes(topMatch[2]);
+          current = { key, value: val, items: [] };
+          entries.push(current);
+          continue;
+        }
+        if (current) {
+          const listMatch = /^[ \t]+-[ \t]+(.*)$/.exec(rawLine);
+          if (listMatch) {
+            current.items.push(stripYamlQuotes(listMatch[1]));
+          } else {
+            current.items.push(trimmed);
+          }
+        }
+      }
+      return entries;
+    }
+
+    function renderFrontmatterHtml(yaml) {
+      const entries = parseFrontmatterEntries(yaml);
+      const label = escapeHtml(t("frontmatterLabel"));
+      const countText = entries.length
+        ? escapeHtml(t("frontmatterCount").replace("{0}", String(entries.length)))
+        : "";
+      const previewParts = [];
+      for (const e of entries) {
+        if (e.value && previewParts.length < 3) {
+          previewParts.push(e.key + ": " + e.value);
+        }
+      }
+      const previewHtml = previewParts.length
+        ? '<span class="md-frontmatter-preview">' + escapeHtml(previewParts.join(" · ")) + "</span>"
+        : "";
+      const countHtml = countText
+        ? '<span class="md-frontmatter-count">' + countText + "</span>"
+        : "";
+      let bodyHtml = "";
+      if (entries.length) {
+        bodyHtml = '<dl class="md-frontmatter-grid">';
+        for (const e of entries) {
+          bodyHtml += '<dt class="md-frontmatter-key">' + escapeHtml(e.key) + "</dt>";
+          bodyHtml += '<dd class="md-frontmatter-val">';
+          if (e.value) {
+            bodyHtml += escapeHtml(e.value);
+          }
+          if (e.items.length) {
+            bodyHtml += '<ul class="md-frontmatter-list">';
+            for (const item of e.items) {
+              bodyHtml += "<li>" + escapeHtml(item) + "</li>";
+            }
+            bodyHtml += "</ul>";
+          }
+          bodyHtml += "</dd>";
+        }
+        bodyHtml += "</dl>";
+      } else {
+        bodyHtml = '<pre class="md-frontmatter-raw">' + escapeHtml(yaml) + "</pre>";
+      }
+      return (
+        '<details class="md-frontmatter" data-source-line="0">' +
+          '<summary class="md-frontmatter-summary">' +
+            '<span class="md-frontmatter-caret" aria-hidden="true">&#x25B8;</span>' +
+            '<span class="md-frontmatter-label">' + label + "</span>" +
+            countHtml +
+            previewHtml +
+          "</summary>" +
+          '<div class="md-frontmatter-body">' + bodyHtml + "</div>" +
+        "</details>"
+      );
+    }
+
+    function renderMarkdownHtml(source) {
+      const fm = extractFrontmatter(source || "");
+      const bodyHtml = marked.parse(fm.body || "");
+      if (fm.yaml === null) {
+        return { html: bodyHtml, body: fm.body, bodyLineOffset: 0, hasFrontmatter: false };
+      }
+      return {
+        html: renderFrontmatterHtml(fm.yaml) + bodyHtml,
+        body: fm.body,
+        bodyLineOffset: fm.bodyLineOffset,
+        hasFrontmatter: true,
+      };
+    }
+
     function annotateSourceLines(container, source) {
       // Map top-level marked tokens (non-space) back to source line numbers
       // and stamp the matching top-level rendered children. Best-effort:
       // marked's token order matches its render output for normal block
       // tokens, which is good enough for the split-view cursor follow.
       try {
-        const tokens = marked.lexer(source || "");
+        const fm = extractFrontmatter(source || "");
+        const bodySource = fm.body || "";
+        const lineOffset = fm.bodyLineOffset || 0;
+        const tokens = marked.lexer(bodySource);
         const renderTokens = [];
         let cursor = 0;
         for (const tok of tokens) {
@@ -6840,14 +7238,14 @@
             cursor += tok.raw.length;
             continue;
           }
-          const idx = source.indexOf(tok.raw, cursor);
+          const idx = bodySource.indexOf(tok.raw, cursor);
           let line, charOffset;
           if (idx >= 0) {
-            line = source.slice(0, idx).split("\n").length - 1;
+            line = bodySource.slice(0, idx).split("\n").length - 1 + lineOffset;
             charOffset = idx;
             cursor = idx + tok.raw.length;
           } else {
-            line = source.slice(0, cursor).split("\n").length - 1;
+            line = bodySource.slice(0, cursor).split("\n").length - 1 + lineOffset;
             charOffset = cursor;
           }
           renderTokens.push({ token: tok, line, charOffset });
@@ -6860,9 +7258,9 @@
           for (let r = 0; r < items.length && r < liNodes.length; r++) {
             const item = items[r];
             if (!item || !item.raw) continue;
-            const itemIdx = source.indexOf(item.raw, cur);
+            const itemIdx = bodySource.indexOf(item.raw, cur);
             if (itemIdx < 0) continue;
-            const itemLine = source.slice(0, itemIdx).split("\n").length - 1;
+            const itemLine = bodySource.slice(0, itemIdx).split("\n").length - 1 + lineOffset;
             liNodes[r].setAttribute("data-source-line", String(itemLine));
             // Look for a nested list token inside this item and recurse.
             if (item.tokens) {
@@ -6876,7 +7274,7 @@
             cur = itemIdx + item.raw.length;
           }
         }
-        const blocks = container.children;
+        const blocks = Array.from(container.children).filter((el) => !el.classList.contains("md-frontmatter"));
         for (let i = 0; i < blocks.length && i < renderTokens.length; i++) {
           const block = blocks[i];
           const { token, line, charOffset } = renderTokens[i];
@@ -7424,7 +7822,7 @@
         container.textContent = content || "";
         return;
       }
-      container.innerHTML = marked.parse(content || "");
+      container.innerHTML = renderMarkdownHtml(content || "").html;
       if (options.trackSourceLines) annotateSourceLines(container, content || "");
       // mermaid fenced code blocks: wrap and run
       const blocks = container.querySelectorAll("pre code.language-mermaid");
@@ -7810,7 +8208,7 @@
       // Old version: parse + source-line stamp only (no mermaid/hljs needed — we
       // just read rendered text per line).
       const oldBox = document.createElement("div");
-      try { oldBox.innerHTML = marked.parse(oldContent); annotateSourceLines(oldBox, oldContent); } catch (e) { return; }
+      try { oldBox.innerHTML = renderMarkdownHtml(oldContent).html; annotateSourceLines(oldBox, oldContent); } catch (e) { return; }
       let anchors = [];
       try { anchors = annotateUpdateDiff(container, oldBox, oldContent, newContent) || []; } catch (e) {}
       buildUpdNav(anchors);
@@ -7822,7 +8220,7 @@
           try { await renderUpdateDiff(previewBodyEl, data); return; }
           catch (e) { /* fall back to the normal render below */ }
         }
-        previewBodyEl.innerHTML = marked.parse(data.content);
+        previewBodyEl.innerHTML = renderMarkdownHtml(data.content).html;
         const blocks = previewBodyEl.querySelectorAll("pre code.language-mermaid");
         for (const code of blocks) {
           // Wrap each mermaid host in a .mermaid-wrap container. mermaid 11.x
@@ -8354,7 +8752,128 @@
     revealSearchPanelEl.onclick = function () {
       state.searchPanelCollapsed = false;
       applySearchPanelCollapsed();
+      closeFloatingFind({ keepHighlights: true });
+      if (state.searchQueryRight) runFolderSearch(state.searchQueryRight);
     };
+
+    // ── Floating in-file find bar (when right panel is collapsed) ──
+    const floatingFindBarEl = document.getElementById("floatingFindBar");
+    const floatingFindInputEl = document.getElementById("floatingFindInput");
+    const floatingFindCountEl = document.getElementById("floatingFindCount");
+    const floatingFindPrevEl = document.getElementById("floatingFindPrev");
+    const floatingFindNextEl = document.getElementById("floatingFindNext");
+    const floatingFindOpenPanelEl = document.getElementById("floatingFindOpenPanel");
+    const floatingFindCloseEl = document.getElementById("floatingFindClose");
+    let floatingFindDebounce = null;
+
+    function updateFloatingFindCount() {
+      if (!floatingFindCountEl) return;
+      const q = (floatingFindInputEl ? floatingFindInputEl.value : state.searchQueryRight) || "";
+      const hits = state.searchInFileHits || [];
+      if (!q.trim()) {
+        floatingFindCountEl.textContent = "";
+        floatingFindCountEl.classList.remove("no-match");
+        if (floatingFindPrevEl) floatingFindPrevEl.disabled = true;
+        if (floatingFindNextEl) floatingFindNextEl.disabled = true;
+        return;
+      }
+      if (!hits.length) {
+        floatingFindCountEl.textContent = "0 / 0";
+        floatingFindCountEl.classList.add("no-match");
+        if (floatingFindPrevEl) floatingFindPrevEl.disabled = true;
+        if (floatingFindNextEl) floatingFindNextEl.disabled = true;
+        return;
+      }
+      const cur = state.searchInFileFocus >= 0 ? state.searchInFileFocus + 1 : 0;
+      floatingFindCountEl.textContent = cur + " / " + hits.length;
+      floatingFindCountEl.classList.remove("no-match");
+      if (floatingFindPrevEl) floatingFindPrevEl.disabled = false;
+      if (floatingFindNextEl) floatingFindNextEl.disabled = false;
+    }
+
+    function stepFloatingFind(delta) {
+      const hits = state.searchInFileHits || [];
+      if (!hits.length) return;
+      let nextIdx;
+      if (state.searchInFileFocus < 0) {
+        nextIdx = delta >= 0 ? 0 : hits.length - 1;
+      } else {
+        nextIdx = (state.searchInFileFocus + delta + hits.length) % hits.length;
+      }
+      focusHit(nextIdx);
+    }
+
+    function openFloatingFind() {
+      if (!floatingFindBarEl || !floatingFindInputEl) return;
+      const headEl = document.querySelector(".preview-head");
+      if (headEl) floatingFindBarEl.style.top = (headEl.offsetHeight + 10) + "px";
+      floatingFindBarEl.hidden = false;
+      floatingFindInputEl.value = state.searchQueryRight || "";
+      if (state.searchQueryRight) {
+        if (!state.searchInFileHits.length) {
+          runInFileSearch(state.searchQueryRight);
+        }
+        if (state.searchInFileHits.length && state.searchInFileFocus < 0) {
+          focusHit(0);
+        }
+      }
+      updateFloatingFindCount();
+      setTimeout(function () { try { floatingFindInputEl.focus(); floatingFindInputEl.select(); } catch (e) {} }, 0);
+    }
+
+    function closeFloatingFind(opts) {
+      opts = opts || {};
+      if (!floatingFindBarEl || floatingFindBarEl.hidden) return;
+      floatingFindBarEl.hidden = true;
+      if (!opts.keepHighlights) {
+        clearInFileHighlights();
+        state.searchQueryRight = "";
+        if (searchPanelInputEl) searchPanelInputEl.value = "";
+        renderInFileResults("", []);
+      }
+      updateFloatingFindCount();
+    }
+
+    if (floatingFindInputEl) {
+      floatingFindInputEl.addEventListener("input", function () {
+        const q = floatingFindInputEl.value || "";
+        state.searchQueryRight = q;
+        if (searchPanelInputEl) searchPanelInputEl.value = q;
+        clearTimeout(floatingFindDebounce);
+        floatingFindDebounce = setTimeout(function () {
+          runInFileSearch(q);
+          if (state.searchInFileHits.length) focusHit(0);
+          else updateFloatingFindCount();
+        }, 80);
+      });
+      floatingFindInputEl.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          stepFloatingFind(event.shiftKey ? -1 : 1);
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          closeFloatingFind();
+        }
+      });
+    }
+    if (floatingFindPrevEl) floatingFindPrevEl.addEventListener("click", function () { stepFloatingFind(-1); });
+    if (floatingFindNextEl) floatingFindNextEl.addEventListener("click", function () { stepFloatingFind(1); });
+    if (floatingFindCloseEl) floatingFindCloseEl.addEventListener("click", function () { closeFloatingFind(); });
+    if (floatingFindOpenPanelEl) {
+      floatingFindOpenPanelEl.addEventListener("click", function () {
+        const q = floatingFindInputEl ? (floatingFindInputEl.value || "") : (state.searchQueryRight || "");
+        state.searchQueryRight = q;
+        if (searchPanelInputEl) searchPanelInputEl.value = q;
+        state.searchPanelCollapsed = false;
+        applySearchPanelCollapsed();
+        closeFloatingFind({ keepHighlights: true });
+        setPanelTab("search");
+        if (q) {
+          runInFileSearch(q);
+          runFolderSearch(q);
+        }
+      });
+    }
     previewModeButtonEl.onclick = () => setEditorMode("preview");
     {
       const updT = document.getElementById("updToggle");
@@ -11335,15 +11854,23 @@
         return;
       }
       // Cmd/Ctrl+F → focus our in-app search (Search tab) instead of the
-      // browser's native find bar. We always preventDefault so the browser
-      // find never pops up; while a full-screen overlay is open we simply
-      // suppress it without stealing focus behind the overlay.
+      // browser's native find bar. When the right panel is collapsed, open the
+      // floating mini find bar over the preview pane so layout never shifts.
       if ((event.metaKey || event.ctrlKey) && lowerKey === "f" && !event.shiftKey) {
         event.preventDefault();
         if (!lightboxEl.hidden || !mermaidLabModalEl.hidden || !folderBrowseModalEl.hidden) return;
+        if (state.searchPanelCollapsed) {
+          openFloatingFind();
+          return;
+        }
         setPanelTab("search");
         const inp = document.getElementById("searchPanelInput");
         if (inp) setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} }, 0);
+        return;
+      }
+      // Esc closes the floating find bar when it's open.
+      if (event.key === "Escape" && floatingFindBarEl && !floatingFindBarEl.hidden) {
+        closeFloatingFind();
         return;
       }
       // Esc closes the Mermaid Playground modal.

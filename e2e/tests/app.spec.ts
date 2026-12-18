@@ -125,4 +125,80 @@ test.describe('mdviewer web app', () => {
       expect(download.suggestedFilename()).toMatch(/image-.*\.png/);
     }
   });
+
+  test('YAML frontmatter renders collapsed and toggles open on click', async ({ page }) => {
+    const sampleMd = [
+      '---',
+      'doc_order: "3"',
+      'title: "3. 애플리케이션 설계"',
+      'iteration: ITER-02',
+      'status: draft',
+      'sources:',
+      '  - aidlc/spaces/default/a.md',
+      '  - aidlc/spaces/default/b.md',
+      '---',
+      '',
+      '## 3. 애플리케이션 설계',
+      '',
+      '본문 내용입니다.',
+    ].join('\n');
+
+    await page.route('**/api/file?*', async (route) => {
+      const resp = await route.fetch();
+      const json = await resp.json();
+      json.kind = 'markdown';
+      json.content = sampleMd;
+      await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(json) });
+    });
+
+    await page.goto('/');
+    await fileRow(page, 'README.md').click();
+    const body = page.locator(PREVIEW).first();
+    const fm = body.locator('details.md-frontmatter');
+    await expect(fm).toBeVisible();
+    // Collapsed by default
+    await expect(fm).not.toHaveAttribute('open', '');
+    // The real heading is rendered, and frontmatter is NOT rendered as an h2
+    await expect(body.locator('h2')).toHaveCount(1);
+    await expect(body.locator('h2').first()).toHaveText('3. 애플리케이션 설계');
+    // Expanding shows parsed keys and list items
+    await fm.locator('summary').click();
+    await expect(fm).toHaveAttribute('open', '');
+    await expect(fm.locator('.md-frontmatter-key').first()).toHaveText('doc_order');
+    await expect(fm.locator('.md-frontmatter-list li')).toHaveCount(2);
+  });
+
+  test('reveal in Finder button appears for selected file and posts /api/reveal', async ({ page }) => {
+    let revealedPath: string | null = null;
+    await page.route('**/api/reveal', async (route) => {
+      const body = route.request().postDataJSON();
+      revealedPath = body?.path ?? null;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, path: revealedPath }),
+      });
+    });
+
+    await page.goto('/');
+    await expect(page.locator('#revealFinderBtn')).toBeHidden();
+    await fileRow(page, 'README.md').click();
+    await expect(page.locator('#revealFinderBtn')).toBeVisible();
+    await page.locator('#revealFinderBtn').click();
+    await expect.poll(() => revealedPath).toMatch(/README\.md$/);
+  });
+
+  test('Cmd/Ctrl+F opens floating mini find bar when right panel is collapsed', async ({ page }) => {
+    await page.goto('/');
+    await fileRow(page, 'README.md').click();
+    await expect(page.locator(`${PREVIEW} h1`).first()).toBeVisible();
+    await page.locator('#collapseSearchPanel').click();
+    await page.keyboard.press('ControlOrMeta+f');
+    await expect(page.locator('#floatingFindBar')).toBeVisible();
+    await expect(page.locator('#floatingFindInput')).toBeFocused();
+    await page.locator('#floatingFindInput').fill('mdviewer');
+    await expect(page.locator('#floatingFindCount')).toContainText('/');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#floatingFindBar')).toBeHidden();
+  });
 });
