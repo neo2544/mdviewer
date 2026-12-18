@@ -7142,7 +7142,7 @@
           continue;
         }
         if (current) {
-          const listMatch = /^[ \t]+-[ \t]+(.*)$/.exec(rawLine);
+          const listMatch = /^[ \t]*-[ \t]+(.*)$/.exec(rawLine);
           if (listMatch) {
             current.items.push(stripYamlQuotes(listMatch[1]));
           } else {
